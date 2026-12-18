@@ -32,8 +32,8 @@ This document is the living implementation roadmap for **Harness** MVP (v1), ali
 
 Every task above is considered complete only when all of the following gates pass:
 
-1. **Type hints present:** Explicit Python 3.11+ type annotations on all function and method signatures (parameters and return types).
+1. **Naming & type hints:** PEP 8 and repository naming conventions followed (`snake_case` modules/YAML, `PascalCase` classes, `UPPER_SNAKE_CASE` constants/env vars), with explicit Python 3.11+ type annotations on all function and method signatures.
 2. **Offline unit tests pass:** `pytest` passes completely offline using mocks/fakes (zero live LLM API calls).
 3. **Linter passes:** `ruff check .` passes with zero errors.
-4. **Atomic Conventional Commit on a feature branch:** Committed on a dedicated branch (`chore/*`, `feat/*`, `fix/*`, `test/*`, `docs/*`) — never directly on `main`.
-5. **PR reviewed before merging:** Changes are opened as a pull request and reviewed before merging into `main`.
+4. **Atomic Conventional Commit on a `dev`-based branch:** Branched off `dev` as `<type>/<short-kebab-case-description>` (never committed directly to `main` or `dev`), using lowercase imperative Conventional Commits.
+5. **PR reviewed before merging:** Changes are opened as a Pull Request into `dev` and reviewed before merging; `dev` is merged into `main` only after end-to-end milestone verification.
