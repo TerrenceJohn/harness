@@ -77,16 +77,22 @@ class GeminiClient:
                 f"Gemini request timed out after {self._config.request_timeout_seconds}s"
             ) from exc
         except Exception as exc:
-            if exc.__class__.__name__.endswith("TimeoutException"):
+            if any(cls.__name__.endswith("TimeoutException") for cls in type(exc).__mro__):
                 raise GeminiTimeoutError(
                     f"Gemini request timed out after {self._config.request_timeout_seconds}s"
                 ) from exc
             raise GeminiClientError(f"Gemini API request failed: {exc}") from exc
 
         latency_ms = round((time.perf_counter() - start) * 1000.0, 2)
+        status = getattr(interaction, "status", None)
+        if status == "failed":
+            errors = getattr(interaction, "errors", None)
+            detail = f": {errors}" if errors else ""
+            raise GeminiClientError(f"Gemini API interaction failed{detail}")
+
         output_text = getattr(interaction, "output_text", None)
-        if output_text is None:
-            raise GeminiClientError("Gemini API returned an empty response (output_text is None)")
+        if output_text is None or not str(output_text).strip():
+            raise GeminiClientError("Gemini API returned an empty response")
 
         return LLMResponse(
             text=str(output_text),
