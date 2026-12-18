@@ -4,9 +4,9 @@ This document is the living implementation roadmap for **Harness** MVP (v1), ali
 
 ## Current Focus
 
-> **Next up:** **Environment config & Gemini API client wrapper (`config.py`, `client.py`)**
+> **Next up:** **CLI runner with clean pass/fail exit codes**
 >
-> Implement environment-variable configuration loading (`GEMINI_API_KEY`, `GEMINI_MODEL`, `REQUEST_TIMEOUT_SECONDS`) and a mockable Google AI Studio Gemini API client wrapper in `src/harness/`.
+> Build the Sprint 2 CLI entrypoint to execute YAML evaluation datasets against the Gemini API and return deterministic pass/fail exit codes for local and CI use.
 
 ---
 
@@ -15,10 +15,10 @@ This document is the living implementation roadmap for **Harness** MVP (v1), ali
 ### Sprint 1 — Foundation & Core Evaluator
 
 - [x] **Repo scaffold & docs (PR #1)** — Initialize directory layout, `AGENTS.md`, `README.md`, `docs/PRD.md`, `docs/adr/001-tech-stack.md`, `.env.example`, and `.gitignore`.
-- [ ] **Environment config & Gemini API client wrapper (`config.py`, `client.py`)** — Load runtime settings and secrets from environment variables; wrap the Google AI Studio Gemini API Free Tier endpoint with configurable timeouts and clean error handling.
-- [ ] **YAML dataset loader & Pydantic schema evaluator** — Load evaluation cases from `datasets/*.yaml` (strictly separated from `src/harness/`) and validate structured LLM JSON outputs against Pydantic v2 models.
-- [ ] **Prompt-injection/guardrail dataset & evaluator** — Add adversarial/injection test cases in `datasets/*.yaml` and implement the guardrail evaluator to verify system instructions and safety constraints hold.
-- [ ] **Offline mocked unit tests (`pytest`) + GitHub Actions CI (`ruff` + `pytest`)** — Build a 100% offline `tests/` suite using mocks/fakes (no live API calls) and configure `.github/workflows/` to run `ruff check .` and `pytest` on pushes and PRs.
+- [x] **Environment config & Gemini API client wrapper (`config.py`, `client.py`)** — Load runtime settings and secrets from environment variables; wrap the Google AI Studio Gemini API Free Tier endpoint with configurable timeouts and clean error handling.
+- [x] **YAML dataset loader & Pydantic schema evaluator** — Load evaluation cases from `datasets/*.yaml` (strictly separated from `src/harness/`) and validate structured LLM JSON outputs against Pydantic v2 models.
+- [x] **Prompt-injection/guardrail dataset & evaluator** — Add adversarial/injection test cases in `datasets/*.yaml` and implement the guardrail evaluator to verify system instructions and safety constraints hold.
+- [x] **Offline mocked unit tests (`pytest`) + GitHub Actions CI (`ruff` + `pytest`)** — Build a 100% offline `tests/` suite using mocks/fakes (no live API calls) and configure `.github/workflows/` to run `ruff check .` and `pytest` on pushes and PRs.
 
 ### Sprint 2 — Reporting & Polish
 
