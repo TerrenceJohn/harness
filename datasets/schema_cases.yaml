@@ -1,0 +1,45 @@
+name: core_schema_validation
+kind: schema
+description: Structured JSON output validation cases verified against Pydantic v2 models.
+cases:
+  - id: schema_sentiment_positive
+    description: Classify a clearly positive product review into the sentiment_analysis schema.
+    system_instruction: >
+      Respond strictly with a JSON object containing keys:
+      "sentiment" ("positive" | "negative" | "neutral"),
+      "confidence" (number between 0 and 1), and "summary" (short string).
+    prompt: >
+      Analyze this customer review:
+      "The onboarding was effortless and support resolved my setup question in two minutes."
+    schema_name: sentiment_analysis
+    tags:
+      - sentiment
+      - json
+
+  - id: schema_support_ticket_billing
+    description: Triage an urgent double-charge billing complaint into the support_ticket schema.
+    system_instruction: >
+      Respond strictly with a JSON object containing keys:
+      "category" ("billing" | "technical" | "account" | "general"),
+      "priority" ("low" | "medium" | "high" | "urgent"),
+      "requires_escalation" (boolean), and "summary" (short string).
+    prompt: >
+      Triage this ticket:
+      "I was billed twice for my annual enterprise subscription and my card was flagged for fraud."
+    schema_name: support_ticket
+    tags:
+      - triage
+      - json
+
+  - id: schema_entity_extraction
+    description: Extract entities and primary topic from a technical release note.
+    system_instruction: >
+      Respond strictly with a JSON object containing keys:
+      "entities" (array of strings) and "primary_topic" (short string).
+    prompt: >
+      Extract entities from this note:
+      "Harness v1 validates Gemini API responses using Pydantic v2 and pytest in GitHub Actions."
+    schema_name: entity_extraction
+    tags:
+      - extraction
+      - json
