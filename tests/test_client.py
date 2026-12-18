@@ -14,6 +14,8 @@ from harness.config import HarnessConfig
 @dataclass
 class _FakeInteraction:
     output_text: str | None
+    status: str = "completed"
+    errors: list[Any] | None = None
 
 
 class _FakeInteractionsResource:
@@ -91,4 +93,36 @@ def test_gemini_client_generate_empty_output_raises() -> None:
     client = GeminiClient(_make_config(), sdk_client=_FakeSDKClient(interactions))
 
     with pytest.raises(GeminiClientError, match="empty response"):
+        client.generate("Hello")
+
+
+def test_gemini_client_generate_blank_output_raises() -> None:
+    interactions = _FakeInteractionsResource(response=_FakeInteraction(output_text="   "))
+    client = GeminiClient(_make_config(), sdk_client=_FakeSDKClient(interactions))
+
+    with pytest.raises(GeminiClientError, match="empty response"):
+        client.generate("Hello")
+
+
+def test_gemini_client_generate_failed_interaction_raises() -> None:
+    interactions = _FakeInteractionsResource(
+        response=_FakeInteraction(output_text="", status="failed", errors=["safety_block"])
+    )
+    client = GeminiClient(_make_config(), sdk_client=_FakeSDKClient(interactions))
+
+    with pytest.raises(GeminiClientError, match="interaction failed"):
+        client.generate("Hello")
+
+
+def test_gemini_client_generate_timeout_subclass_raises() -> None:
+    class _FakeTimeoutException(Exception):
+        pass
+
+    class _FakeReadTimeout(_FakeTimeoutException):
+        pass
+
+    interactions = _FakeInteractionsResource(error=_FakeReadTimeout("read timed out"))
+    client = GeminiClient(_make_config(), sdk_client=_FakeSDKClient(interactions))
+
+    with pytest.raises(GeminiTimeoutError, match="timed out"):
         client.generate("Hello")
