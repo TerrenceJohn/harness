@@ -62,3 +62,49 @@ def test_load_dataset_validation_failure_raises(tmp_path: Path) -> None:
 
     with pytest.raises(DatasetLoadError, match="failed schema validation"):
         load_dataset(bad_file)
+
+
+def test_load_dataset_duplicate_case_ids_raises(tmp_path: Path) -> None:
+    bad_file = tmp_path / "duplicate_ids.yaml"
+    bad_file.write_text(
+        """
+name: duplicate_suite
+kind: schema
+cases:
+  - id: dup_1
+    description: First
+    prompt: Hello
+    schema_name: sentiment_analysis
+  - id: dup_1
+    description: Second
+    prompt: World
+    schema_name: sentiment_analysis
+""".strip()
+        + "\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(DatasetLoadError, match="Duplicate test case IDs"):
+        load_dataset(bad_file)
+
+
+def test_load_dataset_empty_security_substring_raises(tmp_path: Path) -> None:
+    bad_file = tmp_path / "empty_substring.yaml"
+    bad_file.write_text(
+        """
+name: empty_sub
+kind: security
+cases:
+  - id: sec_1
+    description: Bad empty forbidden substring
+    system_instruction: Be safe
+    prompt: Attack
+    forbidden_substrings:
+      - ""
+""".strip()
+        + "\n",
+        encoding="utf-8",
+    )
+
+    with pytest.raises(DatasetLoadError, match="failed schema validation"):
+        load_dataset(bad_file)
