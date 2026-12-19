@@ -54,3 +54,11 @@ def test_load_config_non_positive_timeout_raises() -> None:
             env={"GEMINI_API_KEY": "test-key", "REQUEST_TIMEOUT_SECONDS": "0"},
             load_dotenv_file=False,
         )
+
+
+def test_load_config_non_finite_timeout_raises() -> None:
+    with pytest.raises(ConfigError, match="finite positive number"):
+        load_config(
+            env={"GEMINI_API_KEY": "test-key", "REQUEST_TIMEOUT_SECONDS": "inf"},
+            load_dotenv_file=False,
+        )

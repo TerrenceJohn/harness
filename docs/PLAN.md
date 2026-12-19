@@ -4,9 +4,9 @@ This document is the living implementation roadmap for **Harness** MVP (v1), ali
 
 ## Current Focus
 
-> **Next up:** **CLI runner with clean pass/fail exit codes**
+> **Next up:** **MVP v1 end-to-end verification & release (`dev` → `main`)**
 >
-> Build the Sprint 2 CLI entrypoint to execute YAML evaluation datasets against the Gemini API and return deterministic pass/fail exit codes for local and CI use.
+> Review and merge Sprint 2 into `dev`, verify end-to-end CLI execution against live Gemini API datasets, and promote `dev` to `main` for Harness v0.1.0.
 
 ---
 
@@ -22,9 +22,9 @@ This document is the living implementation roadmap for **Harness** MVP (v1), ali
 
 ### Sprint 2 — Reporting & Polish
 
-- [ ] **CLI runner with clean pass/fail exit codes** — Provide a CLI entrypoint to execute dataset evaluations and return deterministic exit codes (`0` on pass, non-zero on failure) for local and CI use.
-- [ ] **Latency summary & JSON report output** — Track per-case and aggregate request latency and write structured JSON evaluation reports to `reports/*.json`.
-- [ ] **Documentation updates (`README.md` usage examples)** — Replace placeholder setup and usage sections in `README.md` with tested installation, configuration, and CLI usage examples.
+- [x] **CLI runner with clean pass/fail exit codes** — Provide a CLI entrypoint to execute dataset evaluations and return deterministic exit codes (`0` on pass, non-zero on failure) for local and CI use.
+- [x] **Latency summary & JSON report output** — Track per-case and aggregate request latency and write structured JSON evaluation reports to `reports/*.json`.
+- [x] **Documentation updates (`README.md` usage examples)** — Replace placeholder setup and usage sections in `README.md` with tested installation, configuration, and CLI usage examples.
 
 ---
 

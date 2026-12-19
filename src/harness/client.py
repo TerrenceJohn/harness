@@ -67,7 +67,10 @@ class GeminiClient:
         if system_instruction is not None:
             kwargs["system_instruction"] = system_instruction
         if response_mime_type is not None:
-            kwargs["response_mime_type"] = response_mime_type
+            kwargs["response_format"] = {
+                "type": "text",
+                "mime_type": response_mime_type,
+            }
 
         start = time.perf_counter()
         try:
