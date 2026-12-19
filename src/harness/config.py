@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import os
 from collections.abc import Mapping
 
@@ -61,6 +62,12 @@ def load_config(
         raise ConfigError(
             f"Invalid REQUEST_TIMEOUT_SECONDS value: {raw_timeout!r} (expected a positive number)"
         ) from exc
+
+    if not math.isfinite(timeout_seconds):
+        raise ConfigError(
+            f"Invalid REQUEST_TIMEOUT_SECONDS value: {raw_timeout!r} "
+            "(expected a finite positive number)"
+        )
 
     try:
         return HarnessConfig(
