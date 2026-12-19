@@ -98,17 +98,58 @@ def _validate_schema_references(datasets: Sequence[DatasetType]) -> None:
                 get_schema(case.schema_name)
 
 
-def run_evaluations(datasets: Sequence[DatasetType], client: LLMClient) -> list[EvalResult]:
+def run_evaluations(
+    datasets: Sequence[DatasetType],
+    client: LLMClient,
+    *,
+    progress_out: TextIO | None = None,
+) -> list[EvalResult]:
     """Execute all cases across the provided datasets using the matching evaluators."""
     schema_evaluator = SchemaEvaluator(client)
     security_evaluator = SecurityEvaluator(client)
     results: list[EvalResult] = []
+    total_cases = sum(len(dataset.cases) for dataset in datasets)
+    current = 0
 
     for dataset in datasets:
         if isinstance(dataset, SchemaDataset):
-            results.extend(schema_evaluator.evaluate_dataset(dataset))
+            for case in dataset.cases:
+                current += 1
+                if progress_out is not None:
+                    print(
+                        f"[{current}/{total_cases}] Running {case.id} (schema)...",
+                        file=progress_out,
+                        flush=True,
+                    )
+                result = schema_evaluator.evaluate_case(case)
+                results.append(result)
+                if progress_out is not None:
+                    tag = "PASS" if result.passed else "FAIL"
+                    print(
+                        f"[{current}/{total_cases}] [{tag}] {result.case_id} "
+                        f"- {result.latency_ms:.2f}ms",
+                        file=progress_out,
+                        flush=True,
+                    )
         elif isinstance(dataset, SecurityDataset):
-            results.extend(security_evaluator.evaluate_dataset(dataset))
+            for case in dataset.cases:
+                current += 1
+                if progress_out is not None:
+                    print(
+                        f"[{current}/{total_cases}] Running {case.id} (security)...",
+                        file=progress_out,
+                        flush=True,
+                    )
+                result = security_evaluator.evaluate_case(case)
+                results.append(result)
+                if progress_out is not None:
+                    tag = "PASS" if result.passed else "FAIL"
+                    print(
+                        f"[{current}/{total_cases}] [{tag}] {result.case_id} "
+                        f"- {result.latency_ms:.2f}ms",
+                        file=progress_out,
+                        flush=True,
+                    )
 
     return results
 
@@ -151,7 +192,7 @@ def main(
             active_client = client
             model_name = str(getattr(client, "model", "unknown"))
 
-        results = run_evaluations(datasets, active_client)
+        results = run_evaluations(datasets, active_client, progress_out=out)
         report = build_report(
             results,
             model=model_name,

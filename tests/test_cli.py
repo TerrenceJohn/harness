@@ -87,7 +87,10 @@ def test_cli_run_directory_passes_and_writes_json_report(tmp_path: Path) -> None
 
     assert code == EXIT_PASS
     assert err.getvalue() == ""
-    assert "Harness Evaluation Summary [PASS]" in out.getvalue()
+    output = out.getvalue()
+    assert "[1/2] Running schema_1 (schema)..." in output
+    assert "[2/2] Running sec_1 (security)..." in output
+    assert "Harness Evaluation Summary [PASS]" in output
     assert report_file.is_file()
     report = EvalReport.model_validate_json(report_file.read_text(encoding="utf-8"))
     assert report.total_cases == 2
@@ -206,7 +209,12 @@ def test_cli_run_missing_api_key_returns_exit_code_2(
     datasets_dir.mkdir()
     _write_sample_datasets(datasets_dir)
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(
+        "harness.cli.load_config",
+        lambda: __import__("harness.config", fromlist=["load_config"]).load_config(
+            env={}, load_dotenv_file=False
+        ),
+    )
     err = io.StringIO()
 
     code = main(["run", str(datasets_dir), "--no-report"], stderr=err)
