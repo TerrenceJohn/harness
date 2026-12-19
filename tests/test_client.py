@@ -68,7 +68,10 @@ def test_gemini_client_generate_success() -> None:
         "store": False,
         "timeout": 12.0,
         "system_instruction": "Be concise",
-        "response_mime_type": "application/json",
+        "response_format": {
+            "type": "text",
+            "mime_type": "application/json",
+        },
     }
 
 
